@@ -86,3 +86,12 @@ class PostTradeEvaluationOutput(BaseModel):
     edge_preserved_dollars: float
     execution_rating: str  # "EXCELLENT", "ACCEPTABLE", "POOR"
     key_lessons: List[str]
+
+
+class TradeOutcomePostMortem(BaseModel):
+    execution_quality_grade: str  # "A+", "A", "B", "C", "F"
+    predicted_vs_actual_friction: str
+    realized_pnl_assessment: str
+    key_friction_factors: List[str]
+    lessons_learned: List[str]
+

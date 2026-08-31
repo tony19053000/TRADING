@@ -42,3 +42,16 @@ class LearningMemoryRecord(SQLModel, table=True):
     edge_preserved: float
     key_lesson: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class TradeOutcomePostMortemRecord(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    symbol: str = Field(index=True)
+    strategy_type: str
+    regime: str = Field(index=True)
+    realized_pnl: float
+    predicted_friction: float
+    actual_friction: float
+    lessons_learned: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
