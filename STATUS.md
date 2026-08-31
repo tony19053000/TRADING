@@ -1,12 +1,12 @@
 # EDGEKEEPER: Project Status Dashboard
 
-## Overall Completion: 4% (Phase 0 APPROVED & Completed)
+## Overall Completion: 8% (Phase 1 APPROVED & Completed)
 
 | Phase | Description | Weight | Status | Review Status |
 |---|---|---|---|---|
 | **Phase 0** | Project Analysis & Master Design | 4% | **COMPLETE** | **APPROVED** |
-| **Phase 1** | Application Foundation | 4% | **IN_PROGRESS** | PENDING_REVIEW |
-| **Phase 2** | Alpaca Foundation | 5% | NOT_STARTED | UNREVIEWED |
+| **Phase 1** | Application Foundation | 4% | **COMPLETE** | **APPROVED** |
+| **Phase 2** | Alpaca Foundation | 5% | **IN_PROGRESS** | PENDING_REVIEW |
 | **Phase 3** | Quantitative Foundation | 5% | NOT_STARTED | UNREVIEWED |
 | **Phase 4** | LangGraph + Orchestrator Foundation | 5% | NOT_STARTED | UNREVIEWED |
 | **Phase 5** | Market Intelligence System | 5% | NOT_STARTED | UNREVIEWED |
@@ -31,9 +31,9 @@
 ---
 
 ## Active Phase Details
-- **Current Phase**: Phase 1 — Application Foundation (FastAPI, Pydantic, SSE, SQLite)
-- **Current Task**: Build foundational Python package structure, FastAPI backend, SSE event bus, and schemas.
-- **Next Task**: Complete Phase 1 implementation & test suite.
+- **Current Phase**: Phase 2 — Alpaca Foundation (Paper Broker & Market Data Adapters)
+- **Current Task**: Build centralized Alpaca REST adapter for paper account metadata, market bars, quotes, and option chains.
+- **Next Task**: Complete Phase 2 implementation & integration tests.
 - **Blockers**: None.
-- **Git Status**: Phase 0 committed (`6de903c`).
-- **Build & Test Status**: Clean setup.
+- **Git Status**: Phase 1 ready for commit.
+- **Build & Test Status**: Pytest passes 6/6 tests; Frontend builds cleanly.
