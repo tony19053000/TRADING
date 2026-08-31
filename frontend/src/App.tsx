@@ -10,14 +10,15 @@ export function App() {
   const [status, setStatus] = useState('IDLE');
   const [activeTicker, setActiveTicker] = useState<string | null>(null);
   const [maxRisk, setMaxRisk] = useState(500.0);
+  const [watchlistStr, setWatchlistStr] = useState('NVDA, AAPL');
   const [alpacaStatus] = useState('CONNECTED');
   const [state, setState] = useState<any>({});
 
-  // Poll state status every 2 seconds
+  // Fetch state status from backend API
   const fetchStatus = async () => {
     try {
-      const res = await fetch('/api/workflow/status');
-      if (res.ok) {
+      const res = await fetch('/api/workflow/status').catch(() => fetch('http://localhost:8000/api/workflow/status'));
+      if (res && res.ok) {
         const data = await res.json();
         setState(data);
         setStatus(data.status || 'IDLE');
@@ -30,17 +31,36 @@ export function App() {
 
   useEffect(() => {
     fetchStatus();
-    const interval = setInterval(fetchStatus, 2000);
+    const interval = setInterval(fetchStatus, 1500);
     return () => clearInterval(interval);
   }, []);
 
   const handleStartAutopilot = async () => {
     try {
-      await fetch('/api/workflow/start', {
+      const watchlist = watchlistStr
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter((s) => s.length > 0);
+
+      const payload = {
+        watchlist: watchlist.length > 0 ? watchlist : ['NVDA', 'AAPL'],
+        max_risk: maxRisk
+      };
+
+      let res = await fetch('/api/workflow/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ watchlist: ['NVDA', 'AAPL'], max_risk: maxRisk })
-      });
+        body: JSON.stringify(payload)
+      }).catch(() => null);
+
+      if (!res || !res.ok) {
+        res = await fetch('http://localhost:8000/api/workflow/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      }
+
       fetchStatus();
     } catch (e) {
       console.error("Start autopilot error:", e);
@@ -49,7 +69,9 @@ export function App() {
 
   const handleStopAutopilot = async () => {
     try {
-      await fetch('/api/workflow/stop', { method: 'POST' });
+      await fetch('/api/workflow/stop', { method: 'POST' }).catch(() =>
+        fetch('http://localhost:8000/api/workflow/stop', { method: 'POST' })
+      );
       fetchStatus();
     } catch (e) {
       console.error("Stop autopilot error:", e);
@@ -68,6 +90,8 @@ export function App() {
         status={status}
         maxRisk={maxRisk}
         setMaxRisk={setMaxRisk}
+        watchlistStr={watchlistStr}
+        setWatchlistStr={setWatchlistStr}
         onStart={handleStartAutopilot}
         onStop={handleStopAutopilot}
       />
