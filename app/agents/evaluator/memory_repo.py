@@ -24,7 +24,11 @@ class MemoryRepository:
         actual_friction: float,
         lessons: List[str]
     ) -> TradeOutcomePostMortemRecord:
+        from app.core.database import init_db
+        init_db()
+
         with Session(engine) as session:
+
             record = TradeOutcomePostMortemRecord(
                 symbol=symbol,
                 strategy_type=strategy_type,

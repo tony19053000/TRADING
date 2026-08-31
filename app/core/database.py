@@ -11,7 +11,9 @@ engine = create_engine(
 
 def init_db():
     """Initialize database tables."""
+    import app.models.database_models  # noqa: F401
     SQLModel.metadata.create_all(engine)
+
 
 
 def get_session():
