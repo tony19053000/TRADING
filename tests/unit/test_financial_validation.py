@@ -64,7 +64,8 @@ def test_position_sizing_strict_risk_ceiling():
     max_loss_per_contract = 150.0
     buying_power = 100000.0
 
-    alloc = calculate_position_size(max_loss_per_contract, user_max_risk, buying_power)
-    assert alloc["recommended_contracts"] == 3
-    assert alloc["total_max_loss"] == 450.0
-    assert alloc["total_max_loss"] <= user_max_risk
+    contracts = calculate_position_size(user_max_risk, max_loss_per_contract, buying_power)
+    assert contracts == 3
+    total_loss = contracts * max_loss_per_contract
+    assert total_loss == 450.0
+    assert total_loss <= user_max_risk
