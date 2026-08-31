@@ -2,8 +2,8 @@
 
 ## Session Summary
 - **Current Date**: 2026-08-31
-- **Current Phase**: Phase 19 — Financial & Simulation Validation
-- **Current Objective**: Execute comprehensive financial and mathematical validation test suite across options pricing, analytical Greeks, spread payoffs, and Monte Carlo scenario generator.
+- **Current Phase**: Phase 21 — End-to-End Demo Validation
+- **Current Objective**: Build and run end-to-end integration demo script verifying complete application workflow from Market Intelligence scan to Order Execution, Guardian monitoring, and Digital Twin benchmarking.
 
 ## Recent Work Completed
 - **Phase 0 (4%)**: Master design & documentation set completed & approved.
@@ -24,11 +24,15 @@
 - **Phase 15 (4%)**: Evaluator + Learning Memory completed (Post-trade analysis & SQLite learning memory).
 - **Phase 16 (5%)**: Complete Multi-Agent Orchestration completed (Master LangGraph workflow & autopilot pipeline).
 - **Phase 17 (5%)**: Final UI / UX Command Center completed (Glassmorphic React Vite TypeScript dashboard).
-- **Phase 18 (3%)**: Observability & Audit System completed:
-  - Audit Service (`app/services/audit_service.py`).
-  - Audit REST API (`/api/audit/timeline`).
-  - Pytest suite passing 100% (63 total tests passing).
+- **Phase 18 (3%)**: Observability & Audit System completed (Audit service & timeline REST API).
+- **Phase 19 (2%)**: Financial & Simulation Validation completed (Call-Put parity, Greeks bounds, Monte Carlo conservation).
+- **Phase 20 (2%)**: Failure & Safety Testing completed:
+  - Security paper trading assertion rejection test.
+  - Gemini Client fallback resilience test.
+  - Risk ceiling breach rejection test.
+  - Pytest suite passing 100% (73 total tests passing).
 
 ## Next Immediate Steps
-- Implement `tests/unit/test_financial_validation.py` checking Black-Scholes call/put parity, Delta/Gamma boundary conditions, Monte Carlo mean-variance stability, and spread max profit/loss caps.
+- Implement `tests/integration/test_e2e_demo_flow.py` running complete end-to-end integration demo across all endpoints.
+- Add `scripts/run_demo.py` helper execution script.
 - Run pytest suite.
