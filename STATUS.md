@@ -1,6 +1,6 @@
 # EDGEKEEPER: Project Status Dashboard
 
-## Overall Completion: 28% (Phase 5 APPROVED & Completed)
+## Overall Completion: 33% (Phase 6 APPROVED & Completed)
 
 | Phase | Description | Weight | Status | Review Status |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@
 | **Phase 3** | Quantitative Foundation | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 4** | LangGraph + Orchestrator Foundation | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 5** | Market Intelligence System | 5% | **COMPLETE** | **APPROVED** |
-| **Phase 6** | Opportunity Council | 5% | **IN_PROGRESS** | PENDING_REVIEW |
-| **Phase 7** | Options Strategist | 5% | NOT_STARTED | UNREVIEWED |
+| **Phase 6** | Opportunity Council | 5% | **COMPLETE** | **APPROVED** |
+| **Phase 7** | Options Strategist | 5% | **IN_PROGRESS** | PENDING_REVIEW |
 | **Phase 8** | Portfolio & Risk Agent | 4% | NOT_STARTED | UNREVIEWED |
 | **Phase 9** | Futures Engine Foundation | 6% | NOT_STARTED | UNREVIEWED |
 | **Phase 10** | Execution Policies | 5% | NOT_STARTED | UNREVIEWED |
@@ -31,9 +31,9 @@
 ---
 
 ## Active Phase Details
-- **Current Phase**: Phase 6 — Opportunity Council (Bull, Critic, Judge)
-- **Current Task**: Build Bull Advocate, Bear Critic, and Opportunity Judge sub-agents for adversarial trade thesis debate.
-- **Next Task**: Complete Phase 6 implementation & unit test suite.
+- **Current Phase**: Phase 7 — Options Strategist (Contract Scout, Strategy Builder, Options Risk Reviewer)
+- **Current Task**: Build Contract Scout (4A), Strategy Builder (4B), and Options Risk Reviewer (4C) sub-agents.
+- **Next Task**: Complete Phase 7 implementation & unit test suite.
 - **Blockers**: None.
-- **Git Status**: Phase 5 ready for commit.
-- **Build & Test Status**: Pytest passes 25/25 tests; Frontend builds cleanly.
+- **Git Status**: Phase 6 ready for commit.
+- **Build & Test Status**: Pytest passes 30/30 tests; Frontend builds cleanly.

@@ -35,12 +35,15 @@ class PriceActionScout:
         """
 
         try:
-            return gemini_client.generate_structured(
+            res = gemini_client.generate_structured(
                 prompt=prompt,
                 response_schema=PriceActionOutput,
                 system_instruction="You are Sub-Agent 2A: Price Action Scout. Output quantitative price action conclusions strictly formatted in valid JSON matching the schema."
             )
+            res.ticker = symbol
+            return res
         except Exception as e:
+
             logger.warning("PriceActionScout LLM call failed for %s: %s. Using deterministic fallback.", symbol, e)
             direction = (
                 SignalDirection.BULLISH if trend_info["trend"] == "BULLISH" and rsi_val > 50
