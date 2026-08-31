@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { AutopilotCard } from './components/AutopilotCard';
+import { PipelineStepsCard } from './components/PipelineStepsCard';
+import { MarketIntelligenceCard } from './components/MarketIntelligenceCard';
 import { CouncilDebateCard } from './components/CouncilDebateCard';
+import { OptionsStrategyCard } from './components/OptionsStrategyCard';
 import { ArenaHeatmapCard } from './components/ArenaHeatmapCard';
+import { GuardianEvaluatorCard } from './components/GuardianEvaluatorCard';
 import { DigitalTwinCard } from './components/DigitalTwinCard';
 import { LiveLogsCard } from './components/LiveLogsCard';
 
@@ -96,16 +100,32 @@ export function App() {
         onStop={handleStopAutopilot}
       />
 
+      {/* Step Progress Visual Tracker */}
+      <PipelineStepsCard status={status} activeTicker={activeTicker} />
+
+      {/* Step 1: Market Intelligence */}
+      <MarketIntelligenceCard candidate={state.opportunity_candidate} />
+
+      {/* Step 2: Opportunity Council Debate */}
       <CouncilDebateCard debate={state.council_debate} />
 
+      {/* Step 3 & 4: Options Strategist & Portfolio Risk Audit */}
+      <OptionsStrategyCard spread={state.options_strategy} riskApproval={state.risk_approval} />
+
+      {/* Step 5: Futures Engine & Execution Arena */}
       <ArenaHeatmapCard
         proposals={state.execution_proposals}
         simulationResults={state.simulation_results}
         winningPlan={state.selected_execution_plan}
       />
 
+      {/* Step 6 & 7: Order Execution & Guardian System */}
+      <GuardianEvaluatorCard orderInfo={state.alpaca_order} guardianStatus={state.guardian_status} />
+
+      {/* Step 8: Digital Twin Counterfactual Benchmark */}
       <DigitalTwinCard twinResult={state.digital_twin_result} />
 
+      {/* Live SSE Audit Log Stream */}
       <LiveLogsCard logs={state.logs || []} />
     </div>
   );
