@@ -184,9 +184,18 @@ class GeminiClient:
                 execution_rating="EXCELLENT",
                 key_lessons=["Adaptive limit entry saved $45 in execution friction."]
             )
+        elif name == "TradeOutcomePostMortem":
+            return response_schema(
+                execution_quality_grade="A",
+                predicted_vs_actual_friction="Predicted $0.12 vs Actual $0.02 (Variance: -$0.10)",
+                realized_pnl_assessment="Realized PnL of $120.00 under TRENDING_UP regime.",
+                key_friction_factors=["Minor bid-ask spread expansion at entry"],
+                lessons_learned=["Adaptive step repricing captured liquidity cleanly without overpaying."]
+            )
 
         # Generic dummy instance fallback
         return response_schema()
+
 
 
 gemini_client = GeminiClient()
