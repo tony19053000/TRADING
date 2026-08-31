@@ -8,34 +8,23 @@
 
 **EDGEKEEPER** is a production-grade multi-agent autonomous options trading platform designed to eliminate multi-leg execution drag, slippage, and emotion in volatile markets.
 
-While traditional trading bots execute naive static orders, **EDGEKEEPER** orchestrates **8 Primary Agents and 16 Specialist Sub-Agents** using a **LangGraph State Graph Engine**, simulating **1,000 hybrid futures price paths** to pit 4 competing execution specialists in a real-time **Execution Arena** before placing a single paper order.
+EdgeKeeper orchestrates **8 Primary Agents and 16 Specialist Sub-Agents** over a **LangGraph State Machine Graph**, running **1,000 hybrid futures price path simulations** to pit 4 competing execution specialists in a real-time **Execution Arena** before placing a single paper order.
 
 ---
 
-## 🏛️ Core Architecture & Agent Hierarchy
+## 🏛️ Three-Fold Alpaca Integration Architecture
 
-```mermaid
-graph TD
-    A[Scout Agent 2A/2B/2C] -->|Candidate Opportunity| B[Opportunity Council 3A/3B/3C]
-    B -->|Approved Thesis| C[Options Strategist 4A/4B/4C]
-    C -->|Vertical Spread| D[Portfolio Risk Agent 5A/5B]
-    D -->|Approved Allocation| E[Execution Arena 6A/6B/6C/6D]
-    E -->|1,000 Futures Sim| F[Alpaca Paper Order Execution]
-    F -->|Active Order| G[Guardian Agent 7A/7B/7C]
-    F -->|Filled Trade| H[Digital Twin Counterfactual Benchmark]
-    H -->|Post-Mortem| I[Evaluator & Learning Memory DB]
-```
+EdgeKeeper integrates all three core Alpaca technologies:
 
-### The 8 Primary Agents & 16 Specialist Sub-Agents
-
-1. **Market Intelligence System**: Price Action Scout (2A), News Sentiment Scout (2B), Market Regime Scout (2C).
-2. **Opportunity Council**: Bull Advocate (3A), Bear Critic (3B), Opportunity Judge (3C).
-3. **Options Strategist**: Contract Scout (4A), Vertical Spread Builder (4B), Quantitative Risk Reviewer (4C).
-4. **Portfolio & Risk Agent**: Capital Sizing Allocator (5A), Portfolio Exposure Agent (5B).
-5. **Execution Specialists & Arena**: Aggressive Specialist (6A), Patient Specialist (6B), Adaptive Specialist (6C), Alternative Contract Specialist (6D), Execution Arena Judge.
-6. **Alpaca Paper Order Service**: Multi-leg paper execution engine.
-7. **Guardian Agent**: Order Guardian (7A), Thesis Guardian (7B), Position Guardian (7C).
-8. **Digital Twin & Evaluator**: Naive Baseline Counterfactual Engine, Evaluator Agent & SQLite Learning Memory Repository.
+1. **Alpaca Trading API (Core Backbone)**:
+   - Centralized `AlpacaBrokerAdapter` & `AlpacaMarketDataAdapter` (`app/services/alpaca_adapter.py`).
+   - Programmatic source of ground truth for real paper positions, buying power, market data, and actual fills P&L.
+2. **Alpaca Trading MCP Server (Agent Tool Layer)**:
+   - Configured in `AlpacaMCPService` (`app/services/alpaca_mcp_service.py`) running `@alpaca-open-api/mcp`.
+   - Exposes structured Alpaca tools to AI agents, wrapped by EdgeKeeper deterministic risk controls (`validate_trade_risk_limits`).
+3. **Alpaca CLI (Operational & Developer Verification Tool)**:
+   - Built as `./scripts/alpaca` (`scripts/alpaca_cli.py`).
+   - Developer CLI supporting commands (`status`, `account`, `positions`, `orders`, `market`, `mcp-check`) for developer health checks, paper account verification, and smoke testing.
 
 ---
 
@@ -43,51 +32,36 @@ graph TD
 
 > **"AGENTS THINK, QUANT CODE CALCULATES, RISK CODE ENFORCES, ALPACA EXECUTES."**
 
-LLMs are never permitted to perform manual options pricing, Greeks math, Monte Carlo path generation, or portfolio risk calculations.
 - **Black-Scholes Analytical Pricing & Greeks**: Exact analytical pricing, Delta, Gamma, Theta, Vega, Rho.
-- **Deterministic Risk Ceiling**: Position sizing formula $N_{\text{contracts}} = \min(\lfloor \frac{\text{user\_max\_risk}}{\text{max\_loss\_per\_contract}} \rfloor, \lfloor \frac{\text{buying\_power}}{\text{max\_loss\_per\_contract}} \rfloor)$ strictly overrides LLM outputs.
-- **Paper Trading Safety Lock**: The system unconditionally asserts `APCA_API_BASE_URL` contains `paper-api.alpaca.markets` and aborts immediately if non-paper endpoints are detected.
+- **Deterministic Risk Sizing**: Sizing formula $N_{\text{contracts}} = \min(\lfloor \frac{\text{user\_max\_risk}}{\text{max\_loss}} \rfloor, \lfloor \frac{\text{buying\_power}}{\text{max\_loss}} \rfloor)$ strictly overrides LLM outputs.
+- **Paper Trading Safety Lock**: EdgeKeeper unconditionally asserts `APCA_API_BASE_URL` contains `paper-api.alpaca.markets` and aborts immediately if non-paper endpoints are detected.
 
 ---
 
 ## 🚀 Quickstart Guide
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-
-### 1. Backend Setup
+### 1. Developer CLI Status Audit
 ```bash
-# Activate virtual environment
-source .venv/bin/activate
-
-# Install dependencies (if not installed)
-pip install -r requirements.txt
-
-# Run pytest test suite (74 tests passing)
-pytest -v
-
-# Start FastAPI server
-uvicorn app.main:app --reload --port 8000
+./scripts/alpaca status
+./scripts/alpaca mcp-check
 ```
 
-### 2. Frontend Setup
+### 2. Run Test Suite (79 Tests Passing)
 ```bash
-cd frontend
-npm install
-npm run dev
+./.venv/bin/pytest -v
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser to view the **Glassmorphic Command Center UI**.
 
-### 3. Run Standalone Hackathon CLI Demo
+### 3. Launch Hackathon CLI Demo
 ```bash
 ./.venv/bin/python scripts/run_demo.py
 ```
 
----
+### 4. Launch Web Command Center
+```bash
+# Terminal 1: Backend FastAPI
+./.venv/bin/uvicorn app.main:app --reload --port 8000
 
-## 📊 Evaluation & Verification
-
-- **Backend Pytest Suite**: 74 / 74 tests passing (`pytest -v`).
-- **Frontend Production Build**: Pass (`npm run build`).
-- **Observability**: Live SSE broadcasts and structured SQLite audit timeline (`/api/audit/timeline`).
+# Terminal 2: Frontend Dashboard
+cd frontend && npm run dev
+```
+Open [http://localhost:5173](http://localhost:5173) in your browser.

@@ -1,125 +1,45 @@
-# EDGEKEEPER: System Architecture & Technical Specification
+# EDGEKEEPER — SYSTEM ARCHITECTURE SPECIFICATION
 
-## 1. High-Level System Architecture
-
-```
-                                  ┌──────────────────────────────────────────────────────────┐
-                                  │                  EDGEKEEPER FRONTEND                     │
-                                  │   React / Next.js / TypeScript / Tailwind CSS / SSE UI   │
-                                  └────────────────────────────┬─────────────────────────────┘
-                                                               │ HTTP REST / SSE Stream
-                                                               ▼
-                                  ┌──────────────────────────────────────────────────────────┐
-                                  │                   FASTAPI BACKEND CORE                   │
-                                  │        API Routes / Router / Event Bus / State Store     │
-                                  └───────┬────────────────────┬─────────────────────┬───────┘
-                                          │                    │                     │
-                     ┌────────────────────┘                    │                     └────────────────────┐
-                     ▼                                         ▼                                          ▼
-   ┌───────────────────────────────────┐     ┌───────────────────────────────────┐     ┌───────────────────────────────────┐
-   │    LANGGRAPH AGENT WORKFLOW       │     │     QUANT & FUTURES ENGINES       │     │       ALPACA BROKER ADAPTER       │
-   │  Orchestrator, Council, Arena,    │     │ Options Math, Greeks, Risk Caps,  │     │ Market Data, Option Chains,       │
-   │  Guardian, Digital Twin Agents    │     │ Monte Carlo, Historical Bootstrap │     │ Paper Order Exec, Position Audit  │
-   └─────────────────┬─────────────────┘     └─────────────────┬─────────────────┘     └─────────────────┬─────────────────┘
-                     │                                         │                                         │
-                     ▼                                         ▼                                         ▼
-   ┌───────────────────────────────────┐     ┌───────────────────────────────────┐     ┌───────────────────────────────────┐
-   │        GOOGLE GEMINI API          │     │          NUMPY / SCIPY            │     │       ALPACA PAPER TRADING        │
-   │   gemini-3.6-flash (Primary)      │     │  Black-Scholes & Simulation Math  │     │   https://paper-api.alpaca.markets│
-   │   gemini-3.5-flash-lite (Fallback)│     └───────────────────────────────────┘     └───────────────────────────────────┘
-   └───────────────────────────────────┘
+```mermaid
+graph TD
+    A[Scout Agent 2A/2B/2C] -->|Candidate Opportunity| B[Opportunity Council 3A/3B/3C]
+    B -->|Approved Thesis| C[Options Strategist 4A/4B/4C]
+    C -->|Vertical Spread| D[Portfolio Risk Agent 5A/5B]
+    D -->|Approved Sizing| E[Execution Arena 6A/6B/6C/6D]
+    E -->|1,000 Futures Sim| F[Alpaca Trading API Backbone]
+    F -->|Paper Orders & Fills| G[Guardian Agent 7A/7B/7C]
+    F -->|Filled Trade| H[Digital Twin Counterfactual Benchmark]
+    H -->|Post-Mortem| I[Evaluator & Learning Memory DB]
+    
+    subgraph Three-Fold Alpaca Architecture
+        F[Alpaca Trading API - Core Backbone]
+        J[Alpaca MCP Server - Agent Tool Layer]
+        K[Alpaca CLI - Operational Developer Tool]
+    end
 ```
 
 ---
 
-## 2. Directory Layout & Module Structure
+## 1. Three-Fold Alpaca Architectural Topology
 
-```
-TRADING/
-├── app/
-│   ├── __init__.py
-│   ├── main.py                     # FastAPI application entry point & CORS
-│   ├── config.py                   # Environment & Pydantic settings
-│   ├── core/                       # Core system components
-│   │   ├── security.py             # Credential validation & paper trading check
-│   │   ├── events.py               # Real-time SSE / Event Publisher
-│   │   └── database.py             # SQLite / PostgreSQL SQLModel setup
-│   ├── models/                     # Shared Pydantic & SQLModel schemas
-│   │   ├── domain.py               # Domain entities (Trade, Opportunity, Order)
-│   │   ├── agent_schemas.py        # Validated LLM structured outputs
-│   │   └── database_models.py      # Database ORM models
-│   ├── services/                   # Service integrations
-│   │   ├── alpaca_adapter.py       # Alpaca Paper Trading & Data API wrapper
-│   │   ├── gemini_client.py        # Centralized Gemini LLM client with retry/rate-limit
-│   │   └── storage_service.py      # State persistence service
-│   ├── quant/                      # Deterministic Quantitative Engine
-│   │   ├── options_math.py         # Black-Scholes pricing & Greeks math
-│   │   ├── risk_engine.py          # Portfolio risk caps & position sizing
-│   │   └── indicators.py           # Technical indicators (RSI, MACD, ATR, Volatility)
-│   ├── futures/                    # Quantitative Futures Simulation Engine
-│   │   ├── scenario_generator.py   # Historical Bootstrap & Monte Carlo simulator
-│   │   ├── option_repricer.py      # Delta-Gamma-Vega option path repricing
-│   │   └── evaluator.py            # Simulation statistics & outcome distribution
-│   ├── agents/                     # LangGraph Agent Workflows
-│   │   ├── graph.py                # Master LangGraph workflow graph definition
-│   │   ├── orchestrator.py         # Orchestrator Node
-│   │   ├── market_intelligence/    # Scout Sub-Agents (Price, News, Regime)
-│   │   ├── council/                # Bull, Critic, Judge Sub-Agents
-│   │   ├── strategist/             # Contract Scout, Strategy Builder, Risk Reviewer
-│   │   ├── portfolio/              # Capital Allocator, Exposure Sub-Agents
-│   │   ├── arena/                  # Aggressive, Patient, Adaptive, Alternative, Arena Judge
-│   │   ├── guardian/               # Order, Thesis, Position Guardian Sub-Agents
-│   │   └── evaluator/              # Digital Twin & Learning Sub-Agents
-│   └── api/                        # REST API Routers
-│       ├── system.py               # Health & status endpoints
-│       ├── scanner.py              # Market scanning endpoints
-│       ├── workflow.py             # Autopilot workflow control endpoints
-│       ├── order.py                # Order & Position management
-│       └── events.py               # SSE real-time streaming endpoint
-├── tests/                          # Test Suite
-│   ├── unit/                       # Quant math & model unit tests
-│   ├── integration/                # Alpaca adapter & LLM integration tests
-│   └── e2e/                        # End-to-end workflow tests
-├── frontend/                       # React / Next.js / Vite Dashboard App
-├── README.md
-├── PROJECT_REQUIREMENTS.md
-├── ARCHITECTURE.md
-├── DEVELOPMENT_PLAN.md
-├── STATUS.md
-├── CONTEXT.md
-├── RULES.md
-├── DECISIONS.md
-├── TRADING_MODEL.md
-└── SIMULATION_MODEL.md
-```
+1. **Alpaca Trading API (Application Backbone)**:
+   - Encapsulated in `AlpacaBrokerAdapter` & `AlpacaMarketDataAdapter` (`app/services/alpaca_adapter.py`).
+   - Programmatic source of ground truth for paper account equity, buying power, positions, market bars, option chains, and real paper order fills.
+
+2. **Alpaca Trading MCP Server (Agent Tool Layer)**:
+   - Configured in `AlpacaMCPService` (`app/services/alpaca_mcp_service.py`) running `@alpaca-open-api/mcp`.
+   - Exposes structured Alpaca tools (`alpaca_get_account`, `alpaca_get_positions`, `alpaca_get_market_bars`, `alpaca_get_option_chain`, `alpaca_submit_paper_order`) to AI agents.
+   - Privileged trading tool calls are strictly wrapped by the EdgeKeeper deterministic risk engine (`validate_trade_risk_limits`).
+
+3. **Alpaca CLI (Operational & Verification Tool)**:
+   - Built as `./scripts/alpaca` (`scripts/alpaca_cli.py`).
+   - Provides developer commands (`status`, `account`, `positions`, `orders`, `market`, `mcp-check`) for smoke testing, developer health checks, and sponsor-tool verification.
 
 ---
 
-## 3. Data Flow & LangGraph State Schema
-
-```python
-class EdgeKeeperState(TypedDict):
-    trading_config: Dict[str, Any]
-    active_ticker: Optional[str]
-    market_data: Optional[Dict[str, Any]]
-    opportunity_candidate: Optional[Dict[str, Any]]
-    council_debate: Optional[Dict[str, Any]]
-    council_decision: Optional[str]  # APPROVE, WAIT, REJECT
-    options_strategy: Optional[Dict[str, Any]]
-    risk_approval: Optional[Dict[str, Any]]
-    execution_proposals: List[Dict[str, Any]]  # 4 Specialist Proposals
-    simulation_results: Optional[Dict[str, Any]] # Futures Engine outputs
-    selected_execution_plan: Optional[Dict[str, Any]]
-    alpaca_order: Optional[Dict[str, Any]]
-    guardian_status: Optional[Dict[str, Any]]
-    filled_position: Optional[Dict[str, Any]]
-    digital_twin_result: Optional[Dict[str, Any]]
-    post_trade_evaluation: Optional[Dict[str, Any]]
-    logs: List[Dict[str, Any]]
-```
-
----
-
-## 4. Security & Paper Trading Bounds
-- **Server-Side Credentials**: All Alpaca API keys (`ALPACA_API_KEY`, `ALPACA_SECRET_KEY`) and Gemini API key (`GEMINI_API_KEY`) reside exclusively in server-side environment configurations (`.env`).
-- **Endpoint Enforcement**: Hardcoded check asserts `APCA_API_BASE_URL` contains `paper-api.alpaca.markets`. Any non-paper API target aborts process startup immediately.
+## 2. Technical Stack
+- **Backend Framework**: Python 3.12+ with FastAPI, Pydantic v2, SQLModel, Uvicorn.
+- **Multi-Agent Orchestration**: LangGraph State Machine Graph with SSE event streaming.
+- **LLM Engine**: Google Gemini API (`gemini-3.6-flash` primary, `gemini-3.5-flash-lite` fallback) with deterministic Pydantic schema fallbacks.
+- **Quantitative Engine**: NumPy, SciPy (Black-Scholes analytical option pricing & Greeks).
+- **Frontend Dashboard**: React 18, Vite, TypeScript, Glassmorphic CSS Design System.
