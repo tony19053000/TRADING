@@ -60,6 +60,13 @@ class GraphWorkflow:
     def get_state(self) -> EdgeKeeperState:
         return self._current_state
 
+    def reset(self):
+        """Reset state for a fresh multi-agent cycle."""
+        old_logs = self._current_state.get("logs", [])
+        self._current_state = self._create_initial_state()
+        self._current_state["logs"] = old_logs
+
+
     async def update_state(self, updates: Dict[str, Any], agent_name: str = "Orchestrator"):
         """Update workflow state and publish event to UI subscribers."""
         self._current_state.update(updates)

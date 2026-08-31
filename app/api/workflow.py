@@ -1,3 +1,4 @@
+import asyncio
 from typing import List, Optional
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -15,9 +16,9 @@ class StartWorkflowRequest(BaseModel):
 
 @router.post("/start")
 async def start_workflow(req: StartWorkflowRequest):
-    """Starts the autonomous EdgeKeeper trading autopilot graph."""
-    res = await orchestrator_agent.start_autopilot(watchlist=req.watchlist, max_risk=req.max_risk)
-    return {"status": "ok", "state": res}
+    """Starts the autonomous EdgeKeeper trading autopilot graph in the background."""
+    asyncio.create_task(orchestrator_agent.start_autopilot(watchlist=req.watchlist, max_risk=req.max_risk))
+    return {"status": "ok", "message": "Workflow started"}
 
 
 @router.post("/stop")
