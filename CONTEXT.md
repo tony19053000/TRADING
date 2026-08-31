@@ -2,21 +2,20 @@
 
 ## Session Summary
 - **Current Date**: 2026-08-31
-- **Current Phase**: Phase 2 — Alpaca Foundation
-- **Current Objective**: Build Alpaca paper broker & market data adapter layer.
+- **Current Phase**: Phase 3 — Quantitative Foundation
+- **Current Objective**: Build deterministic mathematical engine for options pricing, Greeks, technical indicators, and portfolio risk bounds.
 
 ## Recent Work Completed
-- **Phase 0 (4%)**: Master architecture documentation set & planning approved.
-- **Phase 1 (4%)**: Application foundation completed:
-  - Python package `app/` initialized with FastAPI, SQLModel, Pydantic settings.
-  - Paper trading safety validation module (`app/core/security.py`).
-  - In-memory SSE Event Bus (`app/core/events.py`).
-  - Domain schemas (`app/models/domain.py`), LLM structured output schemas (`app/models/agent_schemas.py`), database ORM models (`app/models/database_models.py`).
-  - System API (`app/api/system.py`) and SSE stream API (`app/api/events.py`).
-  - Pytest unit suite `tests/unit/test_foundation.py` passing 6/6 tests.
-  - React Vite TypeScript frontend `frontend/` initialized and build-tested.
+- **Phase 0 (4%)**: Master design & system documentation set completed & approved.
+- **Phase 1 (4%)**: Application foundation completed (FastAPI, SSE bus, schemas, SQLite, React TypeScript UI shell).
+- **Phase 2 (5%)**: Alpaca Foundation completed:
+  - Centralized broker & market data adapter (`app/services/alpaca_adapter.py`).
+  - Paper account summary, positions, watchlist price bars, option chain fetching.
+  - REST endpoints `/api/system/alpaca-status` and `/api/system/watchlist-bars`.
+  - Integration suite `tests/integration/test_alpaca_adapter.py` passing 100%.
 
 ## Next Immediate Steps
-- Implement `app/services/alpaca_adapter.py` for Alpaca Paper Trading & Data API.
-- Support paper account status, positions, market bars, quotes, and option chains.
-- Build integration tests in `tests/integration/test_alpaca_adapter.py`.
+- Implement `app/quant/options_math.py` for Black-Scholes pricing & analytical Greeks ($\Delta, \Gamma, \Theta, \nu, \rho$).
+- Implement `app/quant/indicators.py` for technical analysis (RSI, MACD, ATR, Historical Volatility).
+- Implement `app/quant/risk_engine.py` for portfolio risk limits & position sizing.
+- Add unit tests in `tests/unit/test_quant.py`.

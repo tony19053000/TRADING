@@ -29,3 +29,21 @@ def get_config():
         "watchlist": settings.watchlist_symbols,
         "credentials_status": check_api_credentials_present()
     }
+
+
+@router.get("/alpaca-status")
+def get_alpaca_status():
+    """Returns Alpaca Paper account summary and connection status."""
+    from app.services.alpaca_adapter import alpaca_adapter
+    return {
+        "is_configured": alpaca_adapter.is_configured,
+        "account": alpaca_adapter.get_account_summary()
+    }
+
+
+@router.get("/watchlist-bars")
+def get_watchlist_bars():
+    """Returns latest price bars for configured watchlist symbols."""
+    from app.services.alpaca_adapter import alpaca_adapter
+    return alpaca_adapter.get_latest_bars(settings.watchlist_symbols)
+
