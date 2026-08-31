@@ -1,6 +1,6 @@
 # EDGEKEEPER: Project Status Dashboard
 
-## Overall Completion: 42% (Phase 8 APPROVED & Completed)
+## Overall Completion: 48% (Phase 9 APPROVED & Completed)
 
 | Phase | Description | Weight | Status | Review Status |
 |---|---|---|---|---|
@@ -13,8 +13,8 @@
 | **Phase 6** | Opportunity Council | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 7** | Options Strategist | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 8** | Portfolio & Risk Agent | 4% | **COMPLETE** | **APPROVED** |
-| **Phase 9** | Futures Engine Foundation | 6% | **IN_PROGRESS** | PENDING_REVIEW |
-| **Phase 10** | Execution Policies | 5% | NOT_STARTED | UNREVIEWED |
+| **Phase 9** | Futures Engine Foundation | 6% | **COMPLETE** | **APPROVED** |
+| **Phase 10** | Execution Policies | 5% | **IN_PROGRESS** | PENDING_REVIEW |
 | **Phase 11** | Execution Arena | 6% | NOT_STARTED | UNREVIEWED |
 | **Phase 12** | Real Alpaca Paper Order Execution | 5% | NOT_STARTED | UNREVIEWED |
 | **Phase 13** | Guardian Agent | 5% | NOT_STARTED | UNREVIEWED |
@@ -31,9 +31,9 @@
 ---
 
 ## Active Phase Details
-- **Current Phase**: Phase 9 — Futures Engine Foundation (Scenario Generator & Option Repricer)
-- **Current Task**: Build Historical Block Bootstrap resampler, Regime-Conditioned Monte Carlo path generator, Stress Scenarios, and Delta-Gamma Option Path Repricer.
-- **Next Task**: Complete Phase 9 implementation & unit test suite.
+- **Current Phase**: Phase 10 — Execution Policies (4 Specialist Agents)
+- **Current Task**: Build Aggressive (6A), Patient (6B), Adaptive (6C), and Alternative Contract (6D) specialist agents.
+- **Next Task**: Complete Phase 10 implementation & unit test suite.
 - **Blockers**: None.
-- **Git Status**: Phase 8 ready for commit.
-- **Build & Test Status**: Pytest passes 39/39 tests; Frontend builds cleanly.
+- **Git Status**: Phase 9 ready for commit.
+- **Build & Test Status**: Pytest passes 43/43 tests; Frontend builds cleanly.
