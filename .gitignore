@@ -1,0 +1,38 @@
+# Python / Virtual Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Environment Secrets
+.env
+.env.local
+*.pem
+
+# Database & Storage
+*.db
+*.sqlite
+*.sqlite3
+edgekeeper.db
+
+# Node / Frontend
+node_modules/
+.next/
+out/
+dist/
+build/
+.npm
+
+# IDE / System
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Test / Coverage
+.coverage
+htmlcov/
+.pytest_cache/
