@@ -1,6 +1,6 @@
 # EDGEKEEPER: Project Status Dashboard
 
-## Overall Completion: 33% (Phase 6 APPROVED & Completed)
+## Overall Completion: 38% (Phase 7 APPROVED & Completed)
 
 | Phase | Description | Weight | Status | Review Status |
 |---|---|---|---|---|
@@ -11,8 +11,8 @@
 | **Phase 4** | LangGraph + Orchestrator Foundation | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 5** | Market Intelligence System | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 6** | Opportunity Council | 5% | **COMPLETE** | **APPROVED** |
-| **Phase 7** | Options Strategist | 5% | **IN_PROGRESS** | PENDING_REVIEW |
-| **Phase 8** | Portfolio & Risk Agent | 4% | NOT_STARTED | UNREVIEWED |
+| **Phase 7** | Options Strategist | 5% | **COMPLETE** | **APPROVED** |
+| **Phase 8** | Portfolio & Risk Agent | 4% | **IN_PROGRESS** | PENDING_REVIEW |
 | **Phase 9** | Futures Engine Foundation | 6% | NOT_STARTED | UNREVIEWED |
 | **Phase 10** | Execution Policies | 5% | NOT_STARTED | UNREVIEWED |
 | **Phase 11** | Execution Arena | 6% | NOT_STARTED | UNREVIEWED |
@@ -31,9 +31,9 @@
 ---
 
 ## Active Phase Details
-- **Current Phase**: Phase 7 — Options Strategist (Contract Scout, Strategy Builder, Options Risk Reviewer)
-- **Current Task**: Build Contract Scout (4A), Strategy Builder (4B), and Options Risk Reviewer (4C) sub-agents.
-- **Next Task**: Complete Phase 7 implementation & unit test suite.
+- **Current Phase**: Phase 8 — Portfolio & Risk Agent (Capital Allocator, Exposure Agent)
+- **Current Task**: Build Capital Allocator (5A) and Exposure Agent (5B) sub-agents for deterministic trade sizing and concentration checks.
+- **Next Task**: Complete Phase 8 implementation & unit test suite.
 - **Blockers**: None.
-- **Git Status**: Phase 6 ready for commit.
-- **Build & Test Status**: Pytest passes 30/30 tests; Frontend builds cleanly.
+- **Git Status**: Phase 7 ready for commit.
+- **Build & Test Status**: Pytest passes 35/35 tests; Frontend builds cleanly.

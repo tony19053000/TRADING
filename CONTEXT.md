@@ -2,8 +2,8 @@
 
 ## Session Summary
 - **Current Date**: 2026-08-31
-- **Current Phase**: Phase 7 — Options Strategist
-- **Current Objective**: Construct defined-risk vertical options spread structures (Bull Call Spread & Bear Put Spread) from approved trade theses.
+- **Current Phase**: Phase 8 — Portfolio & Risk Agent
+- **Current Objective**: Implement Capital Allocator and Exposure Agent sub-agents for strict trade risk caps and portfolio concentration bounds.
 
 ## Recent Work Completed
 - **Phase 0 (4%)**: Master design & documentation set completed & approved.
@@ -12,18 +12,18 @@
 - **Phase 3 (5%)**: Quantitative Foundation completed (Black-Scholes, analytical Greeks, vertical spread payoff math, technical indicators, risk bounds).
 - **Phase 4 (5%)**: LangGraph + Orchestrator Foundation completed (Gemini client, state graph, orchestrator node).
 - **Phase 5 (5%)**: Market Intelligence System completed (Price Action Scout 2A, News Scout 2B, Regime Scout 2C, Scanner API).
-- **Phase 6 (5%)**: Opportunity Council completed:
-  - Sub-Agent 3A: Bull / Advocate Agent (`app/agents/council/bull_agent.py`).
-  - Sub-Agent 3B: Bear / Critic Agent (`app/agents/council/critic_agent.py`).
-  - Sub-Agent 3C: Opportunity Judge (`app/agents/council/judge_agent.py`).
-  - Primary Agent 3 Coordinator (`app/agents/council/council_coordinator.py`).
-  - Council REST API (`/api/council/evaluate`).
-  - Pytest suite passing 30/30 tests.
+- **Phase 6 (5%)**: Opportunity Council completed (Bull Advocate 3A, Bear Critic 3B, Opportunity Judge 3C, Council API).
+- **Phase 7 (5%)**: Options Strategist completed:
+  - Sub-Agent 4A: Contract Scout (`app/agents/strategist/contract_scout.py`).
+  - Sub-Agent 4B: Strategy Builder (`app/agents/strategist/strategy_builder.py`).
+  - Sub-Agent 4C: Options Risk Reviewer (`app/agents/strategist/risk_reviewer.py`).
+  - Primary Agent 4 Coordinator (`app/agents/strategist/strategist_coordinator.py`).
+  - Strategist REST API (`/api/strategist/build-strategy`).
+  - Pytest suite passing 35/35 tests.
 
 ## Next Immediate Steps
-- Implement `app/agents/strategist/contract_scout.py` (Sub-Agent 4A).
-- Implement `app/agents/strategist/strategy_builder.py` (Sub-Agent 4B).
-- Implement `app/agents/strategist/risk_reviewer.py` (Sub-Agent 4C).
-- Implement `app/agents/strategist/strategist_coordinator.py` (Primary Agent 4).
-- Build REST API endpoint `/api/strategist/build-strategy`.
-- Add unit tests in `tests/unit/test_options_strategist.py`.
+- Implement `app/agents/portfolio/capital_allocator.py` (Sub-Agent 5A).
+- Implement `app/agents/portfolio/exposure_agent.py` (Sub-Agent 5B).
+- Implement `app/agents/portfolio/portfolio_coordinator.py` (Primary Agent 5).
+- Build REST API endpoint `/api/portfolio/audit-risk`.
+- Add unit tests in `tests/unit/test_portfolio_risk.py`.
