@@ -115,3 +115,13 @@ class SimulationSummary(BaseModel):
     avg_execution_friction: float
     downside_var_95: float
     robustness_score: float
+
+
+class DigitalTwinComparison(BaseModel):
+    edgekeeper_fill_price: float
+    naive_baseline_fill_price: float
+    edge_preserved_dollars: float
+    execution_alpha_bps: float
+    slippage_reduction_percent: float
+    summary_verdict: str
+
