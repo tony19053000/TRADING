@@ -2,8 +2,8 @@
 
 ## Session Summary
 - **Current Date**: 2026-08-31
-- **Current Phase**: Phase 17 — Final UI / UX Command Center
-- **Current Objective**: Construct high-end React Vite TypeScript Trading Command Center with Glassmorphism aesthetic, SSE live stream, Council debate viewer, Execution Arena heatmap, and Digital Twin benchmark cards.
+- **Current Phase**: Phase 18 — Observability & Audit System
+- **Current Objective**: Build structured audit logging service and timeline audit API endpoint.
 
 ## Recent Work Completed
 - **Phase 0 (4%)**: Master design & documentation set completed & approved.
@@ -22,13 +22,13 @@
 - **Phase 13 (5%)**: Guardian Agent completed (Order, Thesis, Position Guardians).
 - **Phase 14 (4%)**: Digital Twin completed (Counterfactual benchmark replay engine).
 - **Phase 15 (4%)**: Evaluator + Learning Memory completed (Post-trade analysis & SQLite learning memory).
-- **Phase 16 (5%)**: Complete Multi-Agent Orchestration completed:
-  - Master LangGraph state workflow (`app/agents/graph.py`).
-  - End-to-end autonomous cycle in System Orchestrator Agent (`app/agents/orchestrator.py`).
-  - Pytest suite passing 100% (61 total tests passing).
+- **Phase 16 (5%)**: Complete Multi-Agent Orchestration completed (Master LangGraph workflow & autopilot pipeline).
+- **Phase 17 (5%)**: Final UI / UX Command Center completed:
+  - Glassmorphic CSS design system (`frontend/src/index.css`).
+  - React components (`Header`, `AutopilotCard`, `CouncilDebateCard`, `ArenaHeatmapCard`, `DigitalTwinCard`, `LiveLogsCard`).
+  - Production build compiled successfully (`npm run build`).
 
 ## Next Immediate Steps
-- Implement `frontend/src/index.css` (Glassmorphism dark theme tokens, CSS variables, typography).
-- Implement React component tree (`frontend/src/components/Header.tsx`, `AutopilotCard.tsx`, `ScannerCard.tsx`, `CouncilDebateCard.tsx`, `StrategistCard.tsx`, `ArenaHeatmapCard.tsx`, `DigitalTwinCard.tsx`, `LiveLogsCard.tsx`).
-- Update `frontend/src/App.tsx`.
-- Test React UI build with `npm run build` inside `frontend/`.
+- Implement `app/services/audit_service.py` (Structured audit logger).
+- Build REST API endpoint `/api/audit/timeline`.
+- Add unit tests in `tests/unit/test_observability.py`.
