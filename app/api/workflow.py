@@ -18,7 +18,7 @@ class StartWorkflowRequest(BaseModel):
 async def start_workflow(req: StartWorkflowRequest):
     """Starts the autonomous EdgeKeeper trading autopilot graph in the background."""
     asyncio.create_task(orchestrator_agent.start_autopilot(watchlist=req.watchlist, max_risk=req.max_risk))
-    return {"status": "ok", "message": "Workflow started"}
+    return {"status": "ok", "state": workflow.get_state(), "message": "Workflow started"}
 
 
 @router.post("/stop")
