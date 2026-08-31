@@ -2,22 +2,25 @@
 
 ## Session Summary
 - **Current Date**: 2026-08-31
-- **Current Phase**: Phase 4 — LangGraph + Orchestrator Foundation
-- **Current Objective**: Build LangGraph workflow graph, Gemini client abstraction, and Orchestrator state router.
+- **Current Phase**: Phase 5 — Market Intelligence System
+- **Current Objective**: Implement Price Action Scout, News Scout, and Market Regime Scout sub-agents.
 
 ## Recent Work Completed
-- **Phase 0 (4%)**: Master design & system documentation set completed & approved.
+- **Phase 0 (4%)**: Master design & documentation completed & approved.
 - **Phase 1 (4%)**: Application foundation completed (FastAPI, SSE bus, schemas, SQLite, React TypeScript UI shell).
-- **Phase 2 (5%)**: Alpaca Foundation completed (Centralized broker & market data adapter, REST status endpoints, integration tests).
-- **Phase 3 (5%)**: Quantitative Foundation completed:
-  - Black-Scholes pricing formula & analytical Greeks ($\Delta, \Gamma, \Theta, \nu, \rho$) in `app/quant/options_math.py`.
-  - Vertical spread payoff calculator (Bull Call & Bear Put Spreads).
-  - Technical indicators (Returns, Volatility, RSI, SMA trend) in `app/quant/indicators.py`.
-  - Position sizing & hard portfolio risk limit enforcement in `app/quant/risk_engine.py`.
-  - Pytest suite `tests/unit/test_quant.py` passing 100% (16 total tests passing).
+- **Phase 2 (5%)**: Alpaca Foundation completed (Centralized broker & market data adapter).
+- **Phase 3 (5%)**: Quantitative Foundation completed (Black-Scholes, analytical Greeks, vertical spread payoff math, technical indicators, risk bounds).
+- **Phase 4 (5%)**: LangGraph + Orchestrator Foundation completed:
+  - Centralized Gemini client wrapper (`app/services/gemini_client.py`) with primary/fallback models and backoff.
+  - LangGraph workflow state machine (`app/agents/graph.py`).
+  - Orchestrator Agent (`app/agents/orchestrator.py`).
+  - Autopilot workflow REST API (`app/api/workflow.py`).
+  - Pytest suite passing 20/20 unit/integration tests.
 
 ## Next Immediate Steps
-- Implement `app/services/gemini_client.py` for centralized Google Gemini API access (`gemini-3.6-flash` default, `gemini-3.5-flash-lite` fallback with exponential backoff & rate-limit handling).
-- Implement `app/agents/graph.py` defining `EdgeKeeperState` and LangGraph state graph nodes.
-- Implement Orchestrator node routing workflows.
-- Create tests in `tests/unit/test_orchestrator.py`.
+- Implement `app/agents/market_intelligence/price_scout.py` (Sub-Agent 2A).
+- Implement `app/agents/market_intelligence/news_scout.py` (Sub-Agent 2B).
+- Implement `app/agents/market_intelligence/regime_scout.py` (Sub-Agent 2C).
+- Implement `app/agents/market_intelligence/scout_coordinator.py` (Primary Agent 2).
+- Build scanner API endpoint `/api/scanner/scan`.
+- Add unit tests in `tests/unit/test_market_intelligence.py`.

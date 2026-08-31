@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.core.security import validate_paper_trading_safety
 from app.core.database import init_db
-from app.api import system, events
+from app.api import system, events, workflow
 
 # Configure Logging
 logging.basicConfig(
@@ -47,6 +47,8 @@ app.add_middleware(
 # Include Routers
 app.include_router(system.router)
 app.include_router(events.router)
+app.include_router(workflow.router)
+
 
 
 @app.get("/")

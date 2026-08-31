@@ -1,6 +1,6 @@
 # EDGEKEEPER: Project Status Dashboard
 
-## Overall Completion: 18% (Phase 3 APPROVED & Completed)
+## Overall Completion: 23% (Phase 4 APPROVED & Completed)
 
 | Phase | Description | Weight | Status | Review Status |
 |---|---|---|---|---|
@@ -8,8 +8,8 @@
 | **Phase 1** | Application Foundation | 4% | **COMPLETE** | **APPROVED** |
 | **Phase 2** | Alpaca Foundation | 5% | **COMPLETE** | **APPROVED** |
 | **Phase 3** | Quantitative Foundation | 5% | **COMPLETE** | **APPROVED** |
-| **Phase 4** | LangGraph + Orchestrator Foundation | 5% | **IN_PROGRESS** | PENDING_REVIEW |
-| **Phase 5** | Market Intelligence System | 5% | NOT_STARTED | UNREVIEWED |
+| **Phase 4** | LangGraph + Orchestrator Foundation | 5% | **COMPLETE** | **APPROVED** |
+| **Phase 5** | Market Intelligence System | 5% | **IN_PROGRESS** | PENDING_REVIEW |
 | **Phase 6** | Opportunity Council | 5% | NOT_STARTED | UNREVIEWED |
 | **Phase 7** | Options Strategist | 5% | NOT_STARTED | UNREVIEWED |
 | **Phase 8** | Portfolio & Risk Agent | 4% | NOT_STARTED | UNREVIEWED |
@@ -31,9 +31,9 @@
 ---
 
 ## Active Phase Details
-- **Current Phase**: Phase 4 — LangGraph + Orchestrator Foundation
-- **Current Task**: Build Gemini API client layer, LangGraph state graph, and Orchestrator workflow state machine.
-- **Next Task**: Complete Phase 4 implementation & unit tests.
+- **Current Phase**: Phase 5 — Market Intelligence System (Scouts)
+- **Current Task**: Build Price Action Scout, News/Event Scout, and Market Regime Scout sub-agents.
+- **Next Task**: Complete Phase 5 implementation & unit test suite.
 - **Blockers**: None.
-- **Git Status**: Phase 3 ready for commit.
-- **Build & Test Status**: Pytest passes 16/16 tests; Frontend builds cleanly.
+- **Git Status**: Phase 4 ready for commit.
+- **Build & Test Status**: Pytest passes 20/20 tests; Frontend builds cleanly.
