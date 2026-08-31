@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.core.security import validate_paper_trading_safety
 from app.core.database import init_db
-from app.api import system, events, workflow, scanner, council, strategist, portfolio, futures, arena, order, guardian, twin, evaluator
+from app.api import system, events, workflow, scanner, council, strategist, portfolio, futures, arena, order, guardian, twin, evaluator, audit
 
 # Configure Logging
 logging.basicConfig(
@@ -58,6 +58,8 @@ app.include_router(order.router)
 app.include_router(guardian.router)
 app.include_router(twin.router)
 app.include_router(evaluator.router)
+app.include_router(audit.router)
+
 
 
 
