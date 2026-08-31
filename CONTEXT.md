@@ -2,8 +2,8 @@
 
 ## Session Summary
 - **Current Date**: 2026-08-31
-- **Current Phase**: Phase 12 — Real Alpaca Paper Order Execution
-- **Current Objective**: Build order execution service to submit, track, reprice, and cancel real Alpaca PAPER options orders.
+- **Current Phase**: Phase 13 — Guardian Agent
+- **Current Objective**: Build Order Guardian, Thesis Guardian, and Position Guardian sub-agents to protect live pending orders and open positions.
 
 ## Recent Work Completed
 - **Phase 0 (4%)**: Master design & documentation set completed & approved.
@@ -17,13 +17,16 @@
 - **Phase 8 (4%)**: Portfolio & Risk Agent completed (Capital Allocator 5A, Exposure Agent 5B, Portfolio API).
 - **Phase 9 (6%)**: Futures Engine Foundation completed (Scenario generator 1,000 paths, option path repricer, simulation evaluator).
 - **Phase 10 (5%)**: Execution Policies completed (Aggressive 6A, Patient 6B, Adaptive 6C, Alternative 6D).
-- **Phase 11 (6%)**: Execution Arena completed:
-  - Arena Judge (`app/agents/arena/arena_judge.py`).
-  - Execution Arena Coordinator (`app/agents/arena/arena_coordinator.py`).
-  - Arena REST API (`/api/arena/run-competition`).
-  - Pytest suite passing 47/47 tests.
+- **Phase 11 (6%)**: Execution Arena completed (Arena Judge & Coordinator, scenario competition API).
+- **Phase 12 (5%)**: Real Alpaca Paper Order Execution completed:
+  - Order Execution Service (`app/services/order_execution_service.py`).
+  - Orders REST API (`/api/orders/submit`, `/api/orders/{id}/cancel`, `/api/orders/{id}/reprice`).
+  - Integration suite `tests/integration/test_paper_order_execution.py` passing 100% (50 total tests passing).
 
 ## Next Immediate Steps
-- Implement `app/services/order_execution_service.py` to submit options orders to Alpaca Paper Trading.
-- Build REST API endpoint `/api/orders/submit`.
-- Add integration tests in `tests/integration/test_paper_order_execution.py`.
+- Implement `app/agents/guardian/order_guardian.py` (Sub-Agent 7A).
+- Implement `app/agents/guardian/thesis_guardian.py` (Sub-Agent 7B).
+- Implement `app/agents/guardian/position_guardian.py` (Sub-Agent 7C).
+- Implement `app/agents/guardian/guardian_coordinator.py` (Primary Agent 7).
+- Build REST API endpoint `/api/guardian/monitor`.
+- Add unit tests in `tests/unit/test_guardian.py`.
