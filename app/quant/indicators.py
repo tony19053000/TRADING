@@ -30,32 +30,48 @@ def calculate_historical_volatility(prices: List[float], annualize_factor: int =
 
 def calculate_rsi(prices: List[float], period: int = 14) -> float:
     """Computes Relative Strength Index (RSI)."""
-    if len(prices) < period + 1:
-        return 50.0  # Neutral midpoint fallback
+    if len(prices) < 2:
+        return 50.0
 
     series = pd.Series(prices)
-    delta = series.diff()
+    delta = series.diff().dropna()
+    if len(delta) == 0:
+        return 50.0
 
     gain = delta.clip(lower=0)
     loss = -1 * delta.clip(upper=0)
 
-    avg_gain = gain.rolling(window=period, min_periods=period).mean()
-    avg_loss = loss.rolling(window=period, min_periods=period).mean()
+    effective_period = min(period, len(delta))
+    if effective_period > 1:
+        avg_gain = gain.rolling(window=effective_period, min_periods=effective_period).mean().iloc[-1]
+        avg_loss = loss.rolling(window=effective_period, min_periods=effective_period).mean().iloc[-1]
+    else:
+        avg_gain = float(gain.mean())
+        avg_loss = float(loss.mean())
 
-    rs = avg_gain / avg_loss.replace(0, 1e-9)
-    rsi = 100 - (100 / (1 + rs))
+    if np.isnan(avg_gain) or np.isnan(avg_loss):
+        avg_gain = float(gain.mean())
+        avg_loss = float(loss.mean())
 
-    last_val = rsi.iloc[-1]
-    return round(float(last_val), 2) if not np.isnan(last_val) else 50.0
+    if avg_loss == 0 or np.isnan(avg_loss):
+        return 100.0 if avg_gain > 0 else 50.0
+
+    rs = avg_gain / avg_loss
+    rsi = 100.0 - (100.0 / (1.0 + rs))
+    return round(float(rsi), 2) if not np.isnan(rsi) else 50.0
 
 
 def calculate_moving_average_trend(prices: List[float], short_window: int = 5, long_window: int = 20) -> Dict[str, Any]:
     """Computes Short & Long Moving Averages and Trend Indicator."""
-    if len(prices) < long_window:
-        return {"trend": "NEUTRAL", "sma_short": prices[-1], "sma_long": prices[-1]}
+    if len(prices) < 2:
+        val = prices[0] if prices else 0.0
+        return {"trend": "NEUTRAL", "sma_short": val, "sma_long": val}
 
-    sma_short = float(np.mean(prices[-short_window:]))
-    sma_long = float(np.mean(prices[-long_window:]))
+    sw = min(short_window, max(2, len(prices) // 2))
+    lw = min(long_window, len(prices))
+
+    sma_short = float(np.mean(prices[-sw:]))
+    sma_long = float(np.mean(prices[-lw:]))
 
     if sma_short > sma_long * 1.005:
         trend = "BULLISH"

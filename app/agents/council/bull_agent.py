@@ -31,11 +31,12 @@ class BullAgent:
             )
         except Exception as e:
             logger.warning("BullAgent LLM call failed for %s: %s. Using fallback.", ticker, e)
+            conf = 0.35 if direction.upper() == "NEUTRAL" else 0.85
             return CouncilBullOutput(
-                thesis=f"Strong bullish momentum for {ticker} supported by trend alignment.",
-                catalysts=[f"Volume breakout on {ticker}"],
+                thesis=f"Bullish scenario analysis for {ticker} under {direction} signal.",
+                catalysts=[f"Volume and momentum monitoring on {ticker}"],
                 supporting_evidence=price_evidence + news_evidence,
-                confidence_rating=0.85
+                confidence_rating=conf
             )
 
 

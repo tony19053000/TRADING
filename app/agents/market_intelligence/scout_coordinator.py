@@ -25,8 +25,9 @@ class MarketIntelligenceAgent:
     async def scan_watchlist(self, watchlist_symbols: List[str]) -> List[OpportunityCandidate]:
         logger.info("Market Intelligence Agent scanning symbols: %s", watchlist_symbols)
 
-        # 1. Fetch market price bars via Alpaca adapter
+        # 1. Fetch market price bars & historical series via Alpaca adapter
         bars_data = alpaca_adapter.get_latest_bars(watchlist_symbols)
+        historical_series = alpaca_adapter.get_historical_bars(watchlist_symbols, days=20)
 
         # 2. Get market regime assessment from Sub-Agent 2C
         regime_out = market_regime_scout.analyze_regime()
@@ -38,9 +39,11 @@ class MarketIntelligenceAgent:
             if not bar_info:
                 continue
 
-            # Synthetic historical prices series for indicator computation
-            close_px = bar_info["close"]
-            price_series = [close_px * factor for factor in [0.96, 0.97, 0.985, 0.98, 0.99, 1.00]]
+            # Real historical prices series from Alpaca IEX data feed
+            price_series = historical_series.get(symbol)
+            if not price_series or len(price_series) < 2:
+                close_px = bar_info["close"]
+                price_series = [close_px * factor for factor in [0.96, 0.97, 0.985, 0.98, 0.99, 1.00]]
 
             # Run Sub-Agent 2A (Price Action Scout)
             price_out = price_action_scout.analyze_symbol(symbol, price_series)

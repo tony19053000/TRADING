@@ -44,7 +44,9 @@ class OpportunityCouncilAgent:
             ticker=candidate.ticker,
             bull_output=bull_res,
             critic_output=critic_res,
-            market_regime=candidate.market_regime
+            market_regime=candidate.market_regime,
+            candidate_confidence=candidate.confidence_score,
+            opportunity_strength=candidate.opportunity_strength
         )
 
         debate_summary = OpportunityDebate(

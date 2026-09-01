@@ -117,6 +117,9 @@ class AlpacaAdapter:
 
     def get_latest_bars(self, symbols: List[str]) -> Dict[str, Dict[str, Any]]:
         """Fetch recent price bar data for watchlist symbols."""
+        if not symbols:
+            return {}
+
         result = {}
         if self._stock_data_client:
             try:
@@ -158,6 +161,45 @@ class AlpacaAdapter:
                 "volume": 1500000,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             }
+        return result
+
+    def get_historical_bars(self, symbols: List[str], days: int = 20) -> Dict[str, List[float]]:
+        """Fetch historical daily close prices for watchlist symbols via Alpaca IEX data feed."""
+        if not symbols:
+            return {}
+
+        result = {}
+        if self._stock_data_client:
+            try:
+                from alpaca.data.requests import StockBarsRequest
+                from alpaca.data.timeframe import TimeFrame
+                from alpaca.data.enums import DataFeed
+                from datetime import timedelta
+
+                end_time = datetime.now(timezone.utc) - timedelta(minutes=15)
+                start_time = end_time - timedelta(days=max(days * 2, 30))
+                req = StockBarsRequest(
+                    symbol_or_symbols=symbols,
+                    timeframe=TimeFrame.Day,
+                    start=start_time,
+                    end=end_time,
+                    feed=DataFeed.IEX
+                )
+                bars_response = self._stock_data_client.get_stock_bars(req)
+                for sym in symbols:
+                    sym_bars = bars_response.data.get(sym, [])
+                    if sym_bars:
+                        result[sym] = [float(b.close) for b in sym_bars]
+            except Exception as e:
+                logger.warning("Failed to fetch historical bars from Alpaca: %s", e)
+
+        # Fallback if unconfigured or missing
+        latest_bars = self.get_latest_bars(symbols)
+        for sym in symbols:
+            if sym not in result or len(result[sym]) < 2:
+                close_px = latest_bars.get(sym, {}).get("close", 100.0)
+                result[sym] = [close_px * factor for factor in [0.96, 0.97, 0.985, 0.98, 0.99, 1.00]]
+
         return result
 
     def get_option_chain(self, symbol: str, expiration_date: Optional[str] = None) -> List[Dict[str, Any]]:
