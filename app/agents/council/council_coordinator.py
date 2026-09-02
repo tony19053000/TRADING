@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Dict, Any, Optional
 
@@ -24,7 +25,8 @@ class OpportunityCouncilAgent:
         logger.info("Opportunity Council evaluating candidate: %s (%s)", candidate.ticker, candidate.direction.value)
 
         # 1. Run Sub-Agent 3A (Bull Advocate)
-        bull_res = bull_agent.build_bull_case(
+        bull_res = await asyncio.to_thread(
+            bull_agent.build_bull_case,
             ticker=candidate.ticker,
             direction=candidate.direction.value,
             price_evidence=candidate.price_evidence,
@@ -32,7 +34,8 @@ class OpportunityCouncilAgent:
         )
 
         # 2. Run Sub-Agent 3B (Critic Agent)
-        critic_res = critic_agent.build_critic_case(
+        critic_res = await asyncio.to_thread(
+            critic_agent.build_critic_case,
             ticker=candidate.ticker,
             direction=candidate.direction.value,
             price_evidence=candidate.price_evidence,
@@ -40,7 +43,8 @@ class OpportunityCouncilAgent:
         )
 
         # 3. Run Sub-Agent 3C (Opportunity Judge)
-        judge_res = opportunity_judge.evaluate_debate(
+        judge_res = await asyncio.to_thread(
+            opportunity_judge.evaluate_debate,
             ticker=candidate.ticker,
             bull_output=bull_res,
             critic_output=critic_res,

@@ -25,22 +25,31 @@ class OrchestratorAgent:
 
     def __init__(self):
         self.name = "Orchestrator Agent"
+        self._is_running = False
 
     async def start_autopilot(self, watchlist: Optional[list] = None, max_risk: float = 500.00) -> Dict[str, Any]:
         """Initializes and launches the autonomous options trading workflow."""
-        workflow.reset()
-        watchlist_symbols = watchlist or ["NVDA", "AAPL", "MSFT", "SPY"]
-        config = {
-            "max_risk": max_risk,
-            "watchlist": watchlist_symbols
-        }
-        await workflow.update_state({
-            "status": "SCANNING",
-            "trading_config": config,
-            "log_message": "Autopilot started. Handing off to Market Intelligence System."
-        }, agent_name=self.name)
+        if self._is_running:
+            logger.info("Autopilot is already running. Skipping duplicate launch.")
+            return workflow.get_state()
 
-        return await self.execute_full_autonomous_cycle(watchlist_symbols=watchlist_symbols, max_risk=max_risk)
+        self._is_running = True
+        try:
+            workflow.reset()
+            watchlist_symbols = watchlist or ["NVDA", "AAPL", "MSFT", "SPY"]
+            config = {
+                "max_risk": max_risk,
+                "watchlist": watchlist_symbols
+            }
+            await workflow.update_state({
+                "status": "SCANNING",
+                "trading_config": config,
+                "log_message": "Autopilot started. Handing off to Market Intelligence System."
+            }, agent_name=self.name)
+
+            return await self.execute_full_autonomous_cycle(watchlist_symbols=watchlist_symbols, max_risk=max_risk)
+        finally:
+            self._is_running = False
 
     async def stop_autopilot(self) -> Dict[str, Any]:
         """Pauses or stops the active workflow."""
@@ -63,32 +72,62 @@ class OrchestratorAgent:
             }, agent_name=self.name)
             return workflow.get_state()
 
-        top_candidate = candidates[0]
-        await asyncio.sleep(0.8)
+        approved_candidate = None
+        selected_spread = None
+        selected_risk_audit = None
 
-        # 2. Opportunity Council (Agent 3)
-        debate_res = await opportunity_council_agent.evaluate_candidate(top_candidate)
-        if debate_res.judge_decision == CouncilDecisionType.REJECT:
+        for candidate in candidates:
             await workflow.update_state({
-                "status": "REJECTED",
-                "log_message": f"Opportunity Council rejected {top_candidate.ticker}."
+                "status": "DEBATING",
+                "active_ticker": candidate.ticker,
+                "opportunity_candidate": candidate.model_dump(),
+                "log_message": f"Evaluating candidate {candidate.ticker} ({candidate.direction.value})."
+            }, agent_name=self.name)
+
+            await asyncio.sleep(0.8)
+
+            # 2. Opportunity Council (Agent 3)
+            debate_res = await opportunity_council_agent.evaluate_candidate(candidate)
+            if debate_res.judge_decision == CouncilDecisionType.REJECT:
+                await workflow.update_state({
+                    "status": "REJECTED",
+                    "log_message": f"Opportunity Council rejected {candidate.ticker}: {debate_res.judge_rationale}. Evaluating next ticker in watchlist..."
+                }, agent_name=self.name)
+                await asyncio.sleep(1.5)
+                continue
+
+            await asyncio.sleep(0.8)
+
+            # 3. Options Strategist (Agent 4)
+            spread = await options_strategist_agent.construct_strategy(candidate.ticker, candidate.direction)
+            await asyncio.sleep(0.8)
+
+            # 4. Portfolio & Risk Agent (Agent 5)
+            risk_audit = await portfolio_risk_agent.audit_trade_risk(spread, user_max_risk=max_risk)
+            if not risk_audit["is_approved"]:
+                await workflow.update_state({
+                    "status": "REJECTED",
+                    "log_message": f"Portfolio Risk Agent rejected {candidate.ticker}: {'; '.join(risk_audit['rejection_reasons'])}. Evaluating next ticker..."
+                }, agent_name=self.name)
+                await asyncio.sleep(1.5)
+                continue
+
+            # Candidate approved by both Council and Risk!
+            approved_candidate = candidate
+            selected_spread = spread
+            selected_risk_audit = risk_audit
+            break
+
+        if not approved_candidate or not selected_spread or not selected_risk_audit:
+            await workflow.update_state({
+                "status": "IDLE",
+                "log_message": "All watchlist candidates evaluated. None passed Opportunity Council or Risk limits."
             }, agent_name=self.name)
             return workflow.get_state()
 
-        await asyncio.sleep(0.8)
-
-        # 3. Options Strategist (Agent 4)
-        spread = await options_strategist_agent.construct_strategy(top_candidate.ticker, top_candidate.direction)
-        await asyncio.sleep(0.8)
-
-        # 4. Portfolio & Risk Agent (Agent 5)
-        risk_audit = await portfolio_risk_agent.audit_trade_risk(spread, user_max_risk=max_risk)
-        if not risk_audit["is_approved"]:
-            await workflow.update_state({
-                "status": "REJECTED",
-                "log_message": f"Portfolio Risk Agent rejected {top_candidate.ticker}: {'; '.join(risk_audit['rejection_reasons'])}"
-            }, agent_name=self.name)
-            return workflow.get_state()
+        top_candidate = approved_candidate
+        spread = selected_spread
+        risk_audit = selected_risk_audit
 
         await asyncio.sleep(0.8)
 

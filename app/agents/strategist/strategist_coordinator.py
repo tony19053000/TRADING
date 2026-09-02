@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Dict, Any, Optional
 
@@ -25,13 +26,13 @@ class OptionsStrategistAgent:
 
         # 1. Run Sub-Agent 4A (Contract Scout)
         opt_type = "call" if direction == SignalDirection.BULLISH else "put"
-        usable_contracts = contract_scout.filter_usable_contracts(symbol, option_type=opt_type)
+        usable_contracts = await asyncio.to_thread(contract_scout.filter_usable_contracts, symbol, option_type=opt_type)
 
         # 2. Run Sub-Agent 4B (Strategy Builder)
-        spread = strategy_builder.build_vertical_spread(symbol, direction, usable_contracts)
+        spread = await asyncio.to_thread(strategy_builder.build_vertical_spread, symbol, direction, usable_contracts)
 
         # 3. Run Sub-Agent 4C (Options Risk Reviewer)
-        risk_review = options_risk_reviewer.review_spread_structure(spread)
+        risk_review = await asyncio.to_thread(options_risk_reviewer.review_spread_structure, spread)
 
         # Update LangGraph state
         await workflow.update_state({

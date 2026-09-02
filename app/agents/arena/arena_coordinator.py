@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Dict, Any, List
 
@@ -64,7 +65,7 @@ class ExecutionArenaAgent:
             sim_summaries[prop.specialist_type.value] = summary
 
         # 4. Arena Judge selects winner
-        judge_decision = arena_judge.judge_competition(spread, proposals, sim_summaries)
+        judge_decision = await asyncio.to_thread(arena_judge.judge_competition, spread, proposals, sim_summaries)
 
         # Find winning proposal object
         winning_proposal = next(

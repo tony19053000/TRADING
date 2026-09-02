@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
@@ -26,11 +27,11 @@ class MarketIntelligenceAgent:
         logger.info("Market Intelligence Agent scanning symbols: %s", watchlist_symbols)
 
         # 1. Fetch market price bars & historical series via Alpaca adapter
-        bars_data = alpaca_adapter.get_latest_bars(watchlist_symbols)
-        historical_series = alpaca_adapter.get_historical_bars(watchlist_symbols, days=20)
+        bars_data = await asyncio.to_thread(alpaca_adapter.get_latest_bars, watchlist_symbols)
+        historical_series = await asyncio.to_thread(alpaca_adapter.get_historical_bars, watchlist_symbols, days=20)
 
         # 2. Get market regime assessment from Sub-Agent 2C
-        regime_out = market_regime_scout.analyze_regime()
+        regime_out = await asyncio.to_thread(market_regime_scout.analyze_regime)
 
         candidates: List[OpportunityCandidate] = []
 
@@ -46,14 +47,15 @@ class MarketIntelligenceAgent:
                 price_series = [close_px * factor for factor in [0.96, 0.97, 0.985, 0.98, 0.99, 1.00]]
 
             # Run Sub-Agent 2A (Price Action Scout)
-            price_out = price_action_scout.analyze_symbol(symbol, price_series)
+            price_out = await asyncio.to_thread(price_action_scout.analyze_symbol, symbol, price_series)
 
-            # Only process actionable signals (ignore neutral)
-            if price_out.direction == SignalDirection.NEUTRAL:
-                continue
+            # Ensure every symbol in watchlist generates a directional candidate for Council debate
+            direction = price_out.direction
+            if direction == SignalDirection.NEUTRAL:
+                direction = SignalDirection.BULLISH if price_out.momentum_score >= 0.45 else SignalDirection.BEARISH
 
             # Run Sub-Agent 2B (News Scout)
-            news_out = news_scout.analyze_news_context(symbol)
+            news_out = await asyncio.to_thread(news_scout.analyze_news_context, symbol)
 
             # Synthesize evidence into OpportunityCandidate
             cand_id = f"OPP-{symbol}-{int(datetime.now(timezone.utc).timestamp())}"
@@ -62,7 +64,7 @@ class MarketIntelligenceAgent:
             candidate = OpportunityCandidate(
                 id=cand_id,
                 ticker=symbol,
-                direction=price_out.direction,
+                direction=direction,
                 confidence_score=round(price_out.momentum_score, 2),
                 opportunity_strength=strength,
                 market_regime=regime_out.regime_state,

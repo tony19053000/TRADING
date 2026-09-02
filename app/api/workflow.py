@@ -29,6 +29,6 @@ async def stop_workflow():
 
 
 @router.get("/status")
-def get_workflow_status():
+async def get_workflow_status():
     """Returns current active workflow state and history logs."""
     return workflow.get_state()

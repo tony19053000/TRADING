@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Dict, Any, List
 
@@ -47,7 +48,7 @@ class EvaluatorAgent:
         """
 
         try:
-            post_mortem = gemini_client.generate_structured(
+            post_mortem = await gemini_client.generate_structured_async(
                 prompt=prompt,
                 response_schema=TradeOutcomePostMortem,
                 system_instruction="You are the System Evaluator. Conduct post-trade execution analysis strictly formatted in valid JSON matching the schema."

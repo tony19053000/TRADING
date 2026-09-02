@@ -34,6 +34,26 @@ class GeminiClient:
     def is_configured(self) -> bool:
         return bool(self._client is not None)
 
+    async def generate_structured_async(
+        self,
+        prompt: str,
+        response_schema: Type[T],
+        system_instruction: Optional[str] = None,
+        use_fallback_model: bool = False,
+        max_retries: int = 3
+    ) -> T:
+        """
+        Asynchronously generates structured response without blocking the asyncio event loop.
+        """
+        return await asyncio.to_thread(
+            self.generate_structured,
+            prompt,
+            response_schema,
+            system_instruction,
+            use_fallback_model,
+            max_retries
+        )
+
     def generate_structured(
         self,
         prompt: str,
