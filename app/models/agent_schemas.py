@@ -1,5 +1,5 @@
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from typing import List, Optional, Any
+from pydantic import BaseModel, Field, field_validator
 from app.models.domain import SignalDirection, CouncilDecisionType, StrategyType, ExecutionSpecialistType, GuardianActionType
 
 
@@ -36,6 +36,14 @@ class CouncilCriticOutput(BaseModel):
     identified_risks: List[str]
     reasons_to_reject_or_wait: List[str]
     risk_severity: str  # "HIGH", "MEDIUM", "LOW"
+
+    @field_validator("risk_severity", mode="before")
+    @classmethod
+    def normalize_severity(cls, v: Any) -> str:
+        if isinstance(v, str):
+            return v.upper()
+        return "MEDIUM"
+
 
 
 class CouncilJudgeOutput(BaseModel):
