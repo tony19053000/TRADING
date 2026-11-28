@@ -39,16 +39,60 @@ class OrderExecutionService:
 
         if alpaca_adapter._trading_client:
             try:
-                # Alpaca Trading API order submission
-                from alpaca.trading.requests import LimitOrderRequest
-                from alpaca.trading.enums import OrderSide, TimeInForce
+                # Alpaca Trading API multi-leg (MLEG) options order submission
+                from alpaca.trading.requests import LimitOrderRequest, OptionLegRequest
+                from alpaca.trading.enums import OrderClass, OrderSide, TimeInForce
 
-                # Multi-leg or single-leg options order request
                 logger.info("Communicating order submission to Alpaca Paper Trading SDK...")
+                order_request = LimitOrderRequest(
+                    qty=contracts_count,
+                    order_class=OrderClass.MLEG,
+                    time_in_force=TimeInForce.DAY,
+                    limit_price=execution_plan.initial_limit_price,
+                    legs=[
+                        OptionLegRequest(
+                            symbol=spread.long_contract.symbol,
+                            side=OrderSide.BUY,
+                            ratio_qty=1
+                        ),
+                        OptionLegRequest(
+                            symbol=spread.short_contract.symbol,
+                            side=OrderSide.SELL,
+                            ratio_qty=1
+                        )
+                    ]
+                )
+                order = alpaca_adapter._trading_client.submit_order(order_request)
+
+                return {
+                    "order_id": str(order.id),
+                    "underlying_symbol": spread.underlying_symbol,
+                    "strategy_type": spread.strategy_type.value,
+                    "specialist_type": execution_plan.specialist_type.value,
+                    "contracts": contracts_count,
+                    "limit_price": execution_plan.initial_limit_price,
+                    "max_acceptable_price": execution_plan.max_acceptable_price,
+                    "status": str(order.status.value if hasattr(order.status, "value") else order.status).upper(),
+                    "is_paper": True,
+                    "is_simulated": False,
+                    "submitted_at": datetime.now(timezone.utc).isoformat(),
+                    "legs": [
+                        {
+                            "symbol": spread.long_contract.symbol,
+                            "side": "buy",
+                            "strike": spread.long_contract.strike_price
+                        },
+                        {
+                            "symbol": spread.short_contract.symbol,
+                            "side": "sell",
+                            "strike": spread.short_contract.strike_price
+                        }
+                    ]
+                }
             except Exception as e:
                 logger.warning("Alpaca Paper Order submission SDK call returned: %s. Using paper execution record.", e)
 
-        # Paper execution transaction record
+        # Simulated paper execution transaction record (fallback)
         timestamp = datetime.now(timezone.utc).isoformat()
         order_id = f"ALP-PAPER-{int(datetime.now(timezone.utc).timestamp())}"
 
@@ -62,6 +106,7 @@ class OrderExecutionService:
             "max_acceptable_price": execution_plan.max_acceptable_price,
             "status": "ACCEPTED",
             "is_paper": True,
+            "is_simulated": True,
             "submitted_at": timestamp,
             "legs": [
                 {

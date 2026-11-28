@@ -25,7 +25,7 @@
 | **LLM Engine** | Google Gemini (`gemini-3.6-flash` primary, `gemini-3.5-flash-lite` fallback) |
 | **Quantitative Engine** | NumPy, SciPy (Analytical Black-Scholes pricing, exact Greeks, spread payoffs) |
 | **Futures Engine** | 1,000 local Monte Carlo scenarios (Bootstrap + Regime GBM + Jump Diffusion) |
-| **Frontend Visual Source of Truth** | React 19, Vite 8, TypeScript 7, WebGL Noise Shader, Three.js 1,000-Node 3D Visualizer |
+| **Frontend** | React 19, Vite 8, TypeScript 7, Glassmorphic CSS Design System |
 | **Database** | SQLite (`edgekeeper.db`) via SQLModel |
 | **Broker** | Alpaca Paper Trading API (`https://paper-api.alpaca.markets`) |
 
@@ -87,23 +87,52 @@
 
 ---
 
-## 5. Frontend & UI Visual Source of Truth Map (`frontend/`)
+## 5. Project Directory & File Map
 
 ```
-frontend/
-├── index.html                         # HTML root with Tailwind config & font definitions
-├── package.json                       # React 19, Vite 8, TypeScript 7, Three.js
-├── vite.config.ts                     # Proxy /api → localhost:8000
-├── src/
-│   ├── main.tsx                       # React root
-│   ├── App.tsx                        # Main UI container & SSE event streaming
-│   ├── index.css                      # Custom glass panels, cards, glow & scrollbar styling
-│   └── components/
-│       ├── CanvasShader.tsx           # WebGL Simplex 2D noise background shader
-│       ├── SideNavBar.tsx             # 64-width glass navigation sidebar & history drawer
-│       ├── NodeSimulation3D.tsx       # 1,000-node Three.js 3D simulation canvas
-│       ├── ExecutionArenaPanel.tsx    # 400px Execution Arena right panel & context card
-│       └── InlineAgentActivityCard.tsx# Live multi-agent activity & council debate feed
+TRADING/
+├── .env                              # Environment secrets (Alpaca keys, Gemini key)
+├── .env.example                      # Template for environment variables
+├── AGENTS.md                         # Persistent context loaded by Antigravity
+├── ARCHITECTURE.md                   # System architectural topology & diagrams
+├── CONTEXT.md                        # Master recovery & session memory (this file)
+├── DECISIONS.md                      # Architectural Decision Records (ADRs)
+├── DEVELOPMENT_PLAN.md               # All 23 development phases
+├── PROJECT_REQUIREMENTS.md           # Product requirements specification
+├── README.md                         # Public repository overview & quickstart
+├── RULES.md                          # Safety, execution, and boundary rules
+├── SIMULATION_MODEL.md               # Futures Engine & Monte Carlo documentation
+├── STATUS.md                         # Completion dashboard (100% complete)
+├── TRADING_MODEL.md                  # Vertical spread models & execution rules
+├── app/
+│   ├── config.py                     # Pydantic-settings config (.env loader)
+│   ├── main.py                       # FastAPI application & router mounting
+│   ├── agents/                       # Multi-agent implementations
+│   │   ├── graph.py                  # LangGraph EdgeKeeperState & workflow
+│   │   ├── orchestrator.py           # OrchestratorAgent lifecycle manager
+│   │   ├── market_intelligence/      # Scouts 2A, 2B, 2C + coordinator
+│   │   ├── council/                  # Bull 3A, Critic 3B, Judge 3C + coordinator
+│   │   ├── strategist/               # Scout 4A, Builder 4B, Reviewer 4C + coordinator
+│   │   ├── portfolio/                # Allocator 5A, Exposure 5B + coordinator
+│   │   ├── arena/                    # Execution policies 6A-6D + arena coordinator
+│   │   ├── guardian/                 # Watchdogs 7A, 7B, 7C + coordinator
+│   │   └── evaluator/                # Evaluator agent + SQLite learning memory
+│   ├── api/                          # 14 FastAPI REST route modules
+│   ├── core/                         # Database, SSE EventBus, Security locks
+│   ├── futures/                      # 1,000-path Monte Carlo & option repricer
+│   ├── models/                       # Domain models, Agent schemas, DB models
+│   ├── quant/                        # Black-Scholes math, Greeks, Risk sizing
+│   ├── services/                     # Alpaca API adapter, MCP service, Gemini client
+│   └── twin/                         # Digital Twin counterfactual engine
+├── frontend/                         # React 19 + Vite 8 + TypeScript dashboard
+├── scripts/
+│   ├── alpaca                        # Alpaca CLI executable wrapper
+│   ├── alpaca_cli.py                 # Alpaca CLI implementation
+│   ├── audit_agent.py                # Adversarial Agent Auditor harness
+│   └── run_demo.py                   # E2E demo runner script
+└── tests/
+    ├── integration/                  # 4 integration test files (11 tests)
+    └── unit/                         # 17 unit test files (68 tests)
 ```
 
 ---
@@ -114,14 +143,14 @@ frontend/
 # Backend API (port 8000)
 ./.venv/bin/uvicorn app.main:app --reload --port 8000
 
-# Frontend Dashboard (port 5173 / 5174)
+# Frontend Dashboard (port 5173)
 cd frontend && npm run dev
-
-# Frontend Production Build
-cd frontend && npm run build
 
 # Full Test Suite (79/79 passing)
 ./.venv/bin/pytest -v
+
+# Adversarial Agent Auditor (all agents)
+./.venv/bin/python scripts/audit_agent.py all
 
 # Alpaca CLI Operations Check
 ./scripts/alpaca status

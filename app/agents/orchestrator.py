@@ -9,6 +9,7 @@ from app.agents.strategist.strategist_coordinator import options_strategist_agen
 from app.agents.portfolio.portfolio_coordinator import portfolio_risk_agent
 from app.agents.arena.arena_coordinator import execution_arena_agent
 from app.services.order_execution_service import order_execution_service
+from app.services.alpaca_adapter import alpaca_adapter
 from app.agents.guardian.guardian_coordinator import guardian_agent
 from app.agents.evaluator.evaluator_coordinator import evaluator_agent
 from app.twin.counterfactual_engine import run_counterfactual_benchmark
@@ -88,10 +89,13 @@ class OrchestratorAgent:
 
             # 2. Opportunity Council (Agent 3)
             debate_res = await opportunity_council_agent.evaluate_candidate(candidate)
-            if debate_res.judge_decision == CouncilDecisionType.REJECT:
+            if debate_res.judge_decision in (CouncilDecisionType.REJECT, CouncilDecisionType.WAIT):
+                is_reject = debate_res.judge_decision == CouncilDecisionType.REJECT
+                verdict = debate_res.judge_decision.value
+                action = "rejected" if is_reject else "deferred (WAIT on)"
                 await workflow.update_state({
-                    "status": "REJECTED",
-                    "log_message": f"Opportunity Council rejected {candidate.ticker}: {debate_res.judge_rationale}. Evaluating next ticker in watchlist..."
+                    "status": "REJECTED" if is_reject else "WAITING",
+                    "log_message": f"Opportunity Council {action} {candidate.ticker} [{verdict}]: {debate_res.judge_reasoning}. Evaluating next ticker in watchlist..."
                 }, agent_name=self.name)
                 await asyncio.sleep(1.5)
                 continue
@@ -131,8 +135,23 @@ class OrchestratorAgent:
 
         await asyncio.sleep(0.8)
 
+        # Resolve the real spot price for the approved ticker so the Futures Engine
+        # and the Guardian both reason about the actual underlying, not a placeholder.
+        spot_price = 125.50  # fallback only if Alpaca returns no bar for the ticker
+        try:
+            bars = alpaca_adapter.get_latest_bars([top_candidate.ticker])
+            live_close = (bars.get(top_candidate.ticker) or {}).get("close")
+            if live_close:
+                spot_price = float(live_close)
+        except Exception as e:
+            logger.warning("Failed to resolve live spot for %s: %s. Using fallback spot.", top_candidate.ticker, e)
+
         # 5 & 6. Futures Engine & Execution Arena (Agent 6)
-        arena_res = await execution_arena_agent.run_execution_competition(spread)
+        arena_res = await execution_arena_agent.run_execution_competition(
+            spread,
+            spot_price=spot_price,
+            regime=top_candidate.market_regime
+        )
         winning_plan_dict = arena_res["winning_proposal"]
         winning_plan = ExecutionProposal(**winning_plan_dict)
         await asyncio.sleep(0.8)
@@ -150,7 +169,9 @@ class OrchestratorAgent:
             order_id=order_res["order_id"],
             symbol=top_candidate.ticker,
             current_limit_price=winning_plan.initial_limit_price,
-            max_acceptable_price=winning_plan.max_acceptable_price
+            max_acceptable_price=winning_plan.max_acceptable_price,
+            spot_price=spot_price,
+            direction=top_candidate.direction.value
         )
         await asyncio.sleep(0.8)
 

@@ -30,14 +30,21 @@ class GuardianAgent:
         max_acceptable_price: float = 2.60,
         elapsed_seconds: int = 15,
         spot_price: float = 125.50,
-        invalidation_price: float = 120.00
+        direction: str = "BULLISH",
+        invalidation_price: Optional[float] = None
     ) -> GuardianOutput:
         logger.info("Guardian Agent evaluating active order/thesis state for %s", symbol)
+
+        # Derive the thesis invalidation level from the real spot when the caller does
+        # not supply one. A symmetric 4% band is used: a bullish thesis breaks on a
+        # move down through spot * 0.96, a bearish thesis on a move up through spot * 1.04.
+        if invalidation_price is None:
+            invalidation_price = spot_price * (0.96 if direction == "BULLISH" else 1.04)
 
         # 1. Run Sub-Agent 7B (Thesis Guardian)
         thesis_out = thesis_guardian.audit_trade_thesis(
             symbol=symbol,
-            initial_direction="BULLISH",
+            initial_direction=direction,
             current_price=spot_price,
             invalidation_price=invalidation_price
         )
